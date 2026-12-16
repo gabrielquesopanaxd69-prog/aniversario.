@@ -1,0 +1,2011 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Aniversario — Cofre Real</title>
+  <style>
+    :root {
+      --caoba-claro: #8d4925;
+      --caoba-oscuro: #4a200c;
+      --oro-cr: #ffd54f;
+      --oro-borde: #b87b08;
+      --zafiro-cr: #1e63d6;
+      --zafiro-oscuro: #0c2c6e;
+      --celeste-messi: #75aadb;
+      --blanco: #ffffff;
+      --panel: rgba(9, 20, 44, 0.94);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      touch-action: manipulation;
+      max-width: 100%;
+    }
+
+    body {
+      font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+      color: var(--blanco);
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(255, 213, 79, 0.24), transparent 36%),
+        radial-gradient(circle at 85% 16%, rgba(117, 170, 219, 0.28), transparent 40%),
+        linear-gradient(180deg, #163b7e 0%, #09152c 58%, #134623 100%);
+      overflow-x: hidden;
+    }
+
+    #confeti-canvas,
+    #lluvia-imagenes-layer {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    #confeti-canvas {
+      z-index: 210;
+    }
+
+    #lluvia-imagenes-layer {
+      z-index: 190;
+      overflow: hidden;
+    }
+
+    .gota-imagen {
+      position: absolute;
+      top: -90px;
+      width: clamp(50px, 14vw, 68px);
+      height: clamp(50px, 14vw, 68px);
+      object-fit: cover;
+      border-radius: 14px;
+      border: 2px solid var(--oro-cr);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55);
+      animation: caerImagen linear forwards;
+    }
+
+    @keyframes caerImagen {
+      0% {
+        transform: translateY(-90px) rotate(var(--rot-inicio, -8deg));
+        opacity: 0.95;
+      }
+      100% {
+        transform: translateY(110vh) rotate(var(--rot-fin, 14deg));
+        opacity: 0.9;
+      }
+    }
+
+    .contenedor {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: max(16px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(56px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    }
+
+    .menu-libre {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @media (max-width: 480px) {
+      .menu-libre {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 7px;
+      }
+    }
+
+    .tab-btn {
+      min-height: 44px;
+      padding: 10px 8px;
+      border-radius: 12px;
+      border: 2px solid rgba(255, 213, 79, 0.35);
+      background: rgba(15, 34, 71, 0.9);
+      color: #e2e8f0;
+      font-weight: 800;
+      font-size: clamp(0.78rem, 3.2vw, 0.88rem);
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .tab-btn:active {
+      transform: scale(0.96);
+    }
+
+    .tab-btn.activa {
+      background: linear-gradient(180deg, #ffe58f, var(--oro-cr));
+      color: #241200;
+      border-color: #fff8dc;
+      box-shadow: 0 0 16px rgba(255, 213, 79, 0.5);
+    }
+
+    .zona {
+      display: none;
+      background: var(--panel);
+      border: 3px solid var(--oro-cr);
+      border-radius: 20px;
+      padding: clamp(16px, 4vw, 24px) clamp(12px, 3.5vw, 18px);
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.6);
+    }
+
+    .zona.activa {
+      display: block;
+      animation: fadeIn 0.28s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    #zona-bienvenida {
+      text-align: center;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+      text-align: center;
+      text-shadow: 0 3px 0 rgba(0, 0, 0, 0.7);
+    }
+
+    h1 {
+      color: var(--oro-cr);
+      font-size: clamp(1.35rem, 5vw, 2.25rem);
+      margin-bottom: 6px;
+      line-height: 1.2;
+    }
+
+    .subtitulo {
+      text-align: center;
+      color: #dbeafe;
+      font-size: clamp(0.86rem, 3.5vw, 0.98rem);
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 13px;
+      font-weight: 800;
+      font-size: clamp(0.86rem, 3.5vw, 0.96rem);
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-mini {
+      min-height: 38px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      border-radius: 10px;
+    }
+
+    .btn-oro {
+      background: linear-gradient(180deg, #ffe58f, var(--oro-cr) 60%, var(--oro-borde));
+      color: #241200;
+      border-bottom: 3px solid #6b4400;
+    }
+
+    .btn-azul {
+      background: linear-gradient(180deg, #3b82f6, var(--zafiro-oscuro));
+      color: #fff;
+      border-bottom: 3px solid #06183d;
+    }
+
+    .btn-oscuro {
+      background: linear-gradient(180deg, #334155, #1e293b);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .fila-botones {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .centrada {
+      justify-content: center;
+    }
+
+    .oculto {
+      display: none !important;
+    }
+
+    /* ==================== DECORACIÓN INICIO (SOLO DECORATIVO) ==================== */
+    .vitrina-argentina {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .camiseta-messi {
+      width: 92px;
+      border-radius: 14px;
+      border: 2px solid var(--oro-cr);
+      background: repeating-linear-gradient(
+        90deg,
+        #75aadb 0 18px,
+        #ffffff 18px 36px,
+        #75aadb 36px 54px,
+        #ffffff 54px 72px,
+        #75aadb 72px 90px
+      );
+      padding: 8px 6px 10px;
+      color: #0c2c6e;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+      transform: rotate(-3deg);
+    }
+
+    .camiseta-cuello {
+      font-size: 0.7rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 999px;
+      padding: 1px 6px;
+      display: inline-block;
+      margin-bottom: 4px;
+    }
+
+    .camiseta-dorsal {
+      font-size: 1.6rem;
+      font-weight: 900;
+      line-height: 1.1;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    .camiseta-nombre {
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      margin-top: 2px;
+    }
+
+    .decor-balon-float {
+      font-size: 2rem;
+      animation: reboteBalon 2.2s ease-in-out infinite;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+    }
+
+    .decor-balon-float.derecho {
+      animation-delay: 0.9s;
+    }
+
+    @keyframes reboteBalon {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(16deg); }
+    }
+
+    .franja-cancha-decor {
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, rgba(21, 128, 61, 0.55), rgba(117, 170, 219, 0.25), rgba(21, 128, 61, 0.55));
+      border: 1px solid rgba(187, 247, 208, 0.55);
+      font-size: clamp(0.78rem, 3.2vw, 0.9rem);
+      font-weight: 800;
+      color: #ecfdf5;
+      letter-spacing: 0.4px;
+    }
+
+    /* ==================== COFRE CON ANIMACIONES ==================== */
+    .escena-cofre {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 0;
+      position: relative;
+    }
+
+    .cofre-cr {
+      position: relative;
+      width: 178px;
+      height: 148px;
+      margin: 16px 0 16px;
+      cursor: pointer;
+      z-index: 10;
+      pointer-events: auto;
+      touch-action: manipulation;
+      filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.65));
+      animation: flotarCofre 2.4s ease-in-out infinite;
+      transition: transform 0.2s ease;
+    }
+
+    .cofre-cr * {
+      pointer-events: none;
+    }
+
+    @keyframes flotarCofre {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-9px);
+      }
+    }
+
+    .cofre-cr:hover {
+      transform: scale(1.06) translateY(-6px);
+    }
+
+    .cofre-cr.sacudiendo {
+      animation: sacudidaCR 0.32s infinite;
+    }
+
+    @keyframes sacudidaCR {
+      0%, 100% { transform: rotate(0deg) scale(1.06); }
+      25% { transform: rotate(-8deg) scale(1.1); }
+      75% { transform: rotate(8deg) scale(1.1); }
+    }
+
+    .cofre-cr.abierto {
+      animation: reboteAbierto 0.55s ease forwards;
+    }
+
+    @keyframes reboteAbierto {
+      0% { transform: scale(1.08); }
+      50% { transform: scale(1.14) translateY(-6px); }
+      100% { transform: scale(1.03) translateY(0); }
+    }
+
+    .haz-luz {
+      position: absolute;
+      left: 50%;
+      top: 42%;
+      width: 210px;
+      height: 210px;
+      transform: translate(-50%, -50%) scale(0);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 248, 180, 0.98) 0%, rgba(255, 213, 79, 0.5) 45%, transparent 72%);
+      opacity: 0;
+      transition: transform 0.6s ease, opacity 0.6s ease;
+      z-index: 1;
+    }
+
+    .cofre-cr.abierto .haz-luz {
+      transform: translate(-50%, -55%) scale(1.55);
+      opacity: 1;
+      animation: pulsarLuz 1.8s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulsarLuz {
+      from { transform: translate(-50%, -55%) scale(1.4); opacity: 0.8; }
+      to { transform: translate(-50%, -55%) scale(1.65); opacity: 1; }
+    }
+
+    .cofre-tapa-cr {
+      position: relative;
+      height: 56px;
+      background: linear-gradient(180deg, #a85b32 0%, var(--caoba-claro) 55%, var(--caoba-oscuro) 100%);
+      border: 4px solid var(--oro-cr);
+      border-radius: 28px 28px 10px 10px;
+      transform-origin: bottom center;
+      transition: transform 0.6s cubic-bezier(0.22, 1.4, 0.36, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3;
+    }
+
+    .franja-dorada-tapa {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 22px;
+      background: linear-gradient(90deg, #b87b08, #fff176, #b87b08);
+      border-left: 1px solid #5c3800;
+      border-right: 1px solid #5c3800;
+    }
+
+    .gema-zafiro {
+      position: relative;
+      z-index: 2;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #60a5fa, var(--zafiro-cr) 60%, var(--zafiro-oscuro));
+      border: 2px solid var(--oro-cr);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+    }
+
+    .cofre-cuerpo-cr {
+      position: relative;
+      height: 92px;
+      margin: -2px 6px 0;
+      background: linear-gradient(180deg, var(--caoba-claro) 0%, #683217 55%, var(--caoba-oscuro) 100%);
+      border: 4px solid var(--oro-cr);
+      border-radius: 8px 8px 22px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+
+    .franja-dorada-cuerpo {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 22px;
+      background: linear-gradient(90deg, #b87b08, #fff176, #b87b08);
+      border-left: 1px solid #5c3800;
+      border-right: 1px solid #5c3800;
+    }
+
+    .cerradura-cr {
+      position: relative;
+      z-index: 2;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #fff59d, #fbc02d 70%, #c98a10);
+      border: 3px solid #6b4400;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    .cofre-cr.abierto .cofre-tapa-cr {
+      transform: rotate(-118deg) translateY(-10px);
+    }
+
+    .texto-estado {
+      color: #fde68a;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 8px;
+      font-size: clamp(0.88rem, 3.4vw, 0.98rem);
+    }
+
+    /* ==================== SECCIÓN FOTOS Y DETALLES ==================== */
+    .galeria-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 420px) {
+      .galeria-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+    }
+
+    .tarjeta-foto-item {
+      background: rgba(30, 41, 59, 0.88);
+      border: 2px solid rgba(255, 213, 79, 0.45);
+      border-radius: 14px;
+      padding: 6px;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .tarjeta-foto-item:active {
+      transform: scale(0.97);
+    }
+
+    .tarjeta-foto-item:hover {
+      transform: translateY(-3px);
+      border-color: var(--oro-cr);
+    }
+
+    .tarjeta-foto-item img {
+      width: 100%;
+      height: clamp(120px, 28vw, 155px);
+      object-fit: cover;
+      border-radius: 10px;
+      display: block;
+    }
+
+    .visor-foto-central {
+      margin: 16px auto 6px;
+      max-width: 540px;
+      background: linear-gradient(180deg, rgba(30, 58, 138, 0.55), rgba(15, 23, 42, 0.96));
+      border: 3px solid var(--oro-cr);
+      border-radius: 20px;
+      padding: clamp(12px, 3.5vw, 18px);
+      text-align: center;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
+      animation: fadeIn 0.28s ease;
+    }
+
+    .visor-foto-central img {
+      width: 100%;
+      max-height: 360px;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 2px solid #fff8dc;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .mensaje-foto-abajo {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255, 213, 79, 0.14);
+      border-left: 4px solid var(--oro-cr);
+      color: #fef9c3;
+      font-size: clamp(0.92rem, 3.5vw, 1rem);
+      line-height: 1.6;
+      text-align: center;
+    }
+
+    /* Carta */
+    .carta {
+      background: linear-gradient(180deg, #fffdf6, #fff2cc);
+      color: #1e293b;
+      border: 4px solid var(--oro-cr);
+      border-radius: 18px;
+      padding: clamp(16px, 4vw, 22px) clamp(14px, 3.5vw, 18px);
+    }
+
+    .carta-top {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 2px dashed #eab308;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      font-weight: 700;
+      color: #7c2d12;
+      font-size: clamp(0.8rem, 3.2vw, 0.9rem);
+    }
+
+    .carta-cuerpo {
+      white-space: pre-line;
+      line-height: 1.7;
+      font-size: clamp(0.95rem, 3.8vw, 1.04rem);
+      min-height: 160px;
+      overflow-wrap: break-word;
+    }
+
+    /* ==================== JUEGO CLASH CON ELIXIR Y ROBOT ==================== */
+    .clash-hud-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 620px) {
+      .clash-hud-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+    }
+
+    .hud-box {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 213, 79, 0.35);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      font-size: clamp(0.8rem, 3.2vw, 0.9rem);
+      margin-bottom: 6px;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .barra-progreso {
+      height: 14px;
+      background: #1e1b4b;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 2px solid #e879f9;
+    }
+
+    .barra-elixir {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #c026d3, #f472b6);
+      transition: width 0.2s linear;
+    }
+
+    .barra-elixir-bot {
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+    }
+
+    .arena {
+      position: relative;
+      height: clamp(200px, 38vw, 235px);
+      border-radius: 16px;
+      border: 3px solid #60a5fa;
+      background: linear-gradient(180deg, #2563eb, #1e40af);
+      overflow: hidden;
+    }
+
+    .rio-clash {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 46%;
+      width: 8%;
+      min-width: 22px;
+      background: rgba(6, 182, 212, 0.75);
+      border-left: 2px solid #cffafe;
+      border-right: 2px solid #cffafe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      writing-mode: vertical-rl;
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      z-index: 1;
+    }
+
+    .torre {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: clamp(58px, 15vw, 78px);
+      text-align: center;
+      z-index: 3;
+      transition: opacity 0.25s ease;
+    }
+
+    .torre-aliada {
+      left: 6px;
+    }
+
+    .torre-rival {
+      right: 6px;
+    }
+
+    .icono-torre {
+      font-size: clamp(1.85rem, 6vw, 2.5rem);
+      line-height: 1;
+    }
+
+    .hp-torre-bg {
+      height: 9px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #fff;
+      margin-top: 4px;
+    }
+
+    .hp-torre-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #ef4444, #f97316);
+      transition: width 0.18s ease;
+    }
+
+    .hp-torre-aliada {
+      background: linear-gradient(90deg, #22c55e, #86efac);
+    }
+
+    .tropa-en-campo {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      user-select: none;
+    }
+
+    .tropa-sprite {
+      font-size: clamp(1.7rem, 5.5vw, 2.2rem);
+      line-height: 1;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.55));
+    }
+
+    .tropa-hp-mini {
+      width: 38px;
+      height: 6px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #fff;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 2px;
+    }
+
+    .tropa-hp-barra {
+      height: 100%;
+      width: 100%;
+      background: #4ade80;
+    }
+
+    .tropa-hp-barra.bot {
+      background: #fb7185;
+    }
+
+    .estado-bot-msg {
+      margin-top: 10px;
+      text-align: center;
+      font-size: clamp(0.8rem, 3.2vw, 0.9rem);
+      color: #bae6fd;
+      font-weight: 700;
+    }
+
+    .selector-unidades {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 12px;
+    }
+
+    .unidad-opcion {
+      min-height: 42px;
+      padding: 9px 11px;
+      border-radius: 11px;
+      border: 2px solid #64748b;
+      background: #1e293b;
+      color: #fff;
+      font-weight: 700;
+      font-size: clamp(0.78rem, 3.1vw, 0.86rem);
+      cursor: pointer;
+    }
+
+    .unidad-opcion.activa-unidad {
+      border-color: var(--oro-cr);
+      background: #312e81;
+    }
+
+    .resultado-clash-box {
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 16px;
+      text-align: center;
+      border: 2px solid var(--oro-cr);
+      background: rgba(15, 23, 42, 0.92);
+      animation: fadeIn 0.3s ease;
+    }
+
+    /* ==================== JUEGO FÚTBOL CON ARCO REAL ==================== */
+    .cancha {
+      position: relative;
+      height: clamp(210px, 42vw, 250px);
+      border-radius: 16px;
+      border: 3px solid #bbf7d0;
+      background: repeating-linear-gradient(90deg, #2e7d32 0 48px, #388e3c 48px 96px);
+      overflow: hidden;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .mira-tiro {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border: 2px dashed #fde047;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 5;
+      animation: pulsoMira 0.6s ease-out forwards;
+    }
+
+    @keyframes pulsoMira {
+      0% { transform: translate(-50%, -50%) scale(0.4); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(1.4); opacity: 0; }
+    }
+
+    .balon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: clamp(1.8rem, 6vw, 2.2rem);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .arco {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: clamp(58px, 16vw, 78px);
+      height: clamp(118px, 28vw, 148px);
+      border: 4px solid #fff;
+      border-left: none;
+      border-radius: 0 12px 12px 0;
+      background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.2) 0 12px, transparent 12px 24px);
+    }
+
+    .arquero {
+      position: absolute;
+      left: -18px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: clamp(1.85rem, 6vw, 2.3rem);
+      line-height: 1;
+      transition: top 0.2s ease;
+    }
+
+    .pantalla-resultado-gol {
+      margin-top: 16px;
+      padding: clamp(14px, 4vw, 20px) 14px;
+      border-radius: 18px;
+      text-align: center;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .pantalla-gol-ganado {
+      background: rgba(20, 83, 45, 0.72);
+      border: 3px solid #fde047;
+    }
+
+    .pantalla-gol-perdido {
+      background: rgba(127, 29, 29, 0.78);
+      border: 3px solid #fda4af;
+    }
+
+    .titulo-gol-estado {
+      font-size: clamp(1.15rem, 4.6vw, 2.05rem);
+      font-weight: 900;
+      margin-bottom: 8px;
+      line-height: 1.25;
+    }
+
+    /* ==================== MÚSICA EN CUADROS CON FOTO + MENSAJE ==================== */
+    .grid-cuadros-musica {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 440px) {
+      .grid-cuadros-musica {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .cuadro-musica {
+      background: rgba(15, 23, 42, 0.9);
+      border: 2px solid rgba(255, 213, 79, 0.45);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+      transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease, background 0.28s ease;
+    }
+
+    .cuadro-musica.activo-expandido {
+      grid-column: 1 / -1;
+      transform: scale(1.01);
+      border-color: var(--oro-cr);
+      background: linear-gradient(180deg, rgba(30, 58, 138, 0.55), rgba(15, 23, 42, 0.96));
+      box-shadow: 0 14px 32px rgba(255, 213, 79, 0.25);
+      padding: clamp(16px, 4vw, 24px) clamp(12px, 3.5vw, 20px);
+    }
+
+    .cuadro-musica-foto {
+      width: 100%;
+      height: 145px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 2px solid rgba(255, 213, 79, 0.5);
+      display: block;
+      margin: 0 auto 10px;
+      transition: max-width 0.28s ease, height 0.28s ease;
+    }
+
+    .cuadro-musica.activo-expandido .cuadro-musica-foto {
+      max-width: 360px;
+      height: clamp(190px, 48vw, 280px);
+      border-color: #fff8dc;
+    }
+
+    .cuadro-musica-titulo {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--oro-cr);
+      margin-bottom: 10px;
+      transition: font-size 0.28s ease;
+    }
+
+    .cuadro-musica.activo-expandido .cuadro-musica-titulo {
+      font-size: clamp(1.2rem, 4.2vw, 1.45rem);
+    }
+
+    .cuadro-musica-mensaje {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255, 213, 79, 0.14);
+      border-left: 4px solid var(--oro-cr);
+      color: #fef9c3;
+      font-size: clamp(0.9rem, 3.5vw, 1rem);
+      line-height: 1.6;
+      text-align: center;
+      animation: fadeIn 0.3s ease;
+    }
+
+    /* ==================== MENSAJES BONITOS POR TOQUE ==================== */
+    .caja-mensaje-toque {
+      margin: 14px auto;
+      max-width: 620px;
+      min-height: 150px;
+      padding: clamp(18px, 4.5vw, 26px) clamp(14px, 4vw, 22px);
+      border-radius: 20px;
+      background: linear-gradient(180deg, rgba(30, 58, 138, 0.55), rgba(15, 23, 42, 0.95));
+      border: 2px solid var(--oro-cr);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.16s ease, box-shadow 0.2s ease;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .caja-mensaje-toque:active {
+      transform: scale(0.98);
+    }
+
+    .contador-toques {
+      font-size: 0.85rem;
+      color: #fde68a;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .texto-mensaje-bonito {
+      font-size: clamp(1.02rem, 3.8vw, 1.35rem);
+      line-height: 1.65;
+      color: #fff;
+      font-weight: 700;
+      animation: fadeIn 0.25s ease;
+    }
+  </style>
+</head>
+<body>
+  <div id="lluvia-imagenes-layer"></div>
+  <canvas id="confeti-canvas"></canvas>
+  <audio id="audio-fondo" loop preload="auto"></audio>
+  <audio id="audio-cuadro" preload="auto"></audio>
+
+  <main class="contenedor">
+    <!-- Navegación NO lineal -->
+    <nav id="menu-principal" class="menu-libre oculto" aria-label="Zonas interactivas">
+      <button class="tab-btn activa" data-zona="bienvenida" type="button">👑 Cofre</button>
+      <button class="tab-btn" data-zona="carta" type="button">💌 Carta</button>
+      <button class="tab-btn" data-zona="fotos" type="button">📸 Fotos</button>
+      <button class="tab-btn" data-zona="clash" type="button">⚔️ Juego Clash</button>
+      <button class="tab-btn" data-zona="futbol" type="button">⚽ Tiro al Arco</button>
+      <button class="tab-btn" data-zona="mensajes" type="button">💗 Mensajes Bonitos</button>
+      <button class="tab-btn" data-zona="musica" type="button">🎧 Música</button>
+    </nav>
+
+    <!-- ZONA 1: COFRE CON DECORACIÓN INICIAL -->
+    <section id="zona-bienvenida" class="zona activa">
+      <h1>👑 Cofre Real de Aniversario 👑</h1>
+      <p class="subtitulo">Toca el cofre para abrirlo e ir directo a tu carta</p>
+
+      <div class="vitrina-argentina" aria-hidden="true">
+        <span class="decor-balon-float">⚽</span>
+        <div class="camiseta-messi">
+          <span class="camiseta-cuello">AFA • #10</span>
+          <div class="camiseta-dorsal">10</div>
+          <div class="camiseta-nombre">MESSI</div>
+        </div>
+        <span class="decor-balon-float derecho">⚽</span>
+      </div>
+
+      <div class="escena-cofre">
+        <div id="cofre-clash" class="cofre-cr" role="button" tabindex="0" aria-label="Abrir cofre">
+          <div id="haz-luz" class="haz-luz"></div>
+          <div class="cofre-tapa-cr">
+            <div class="franja-dorada-tapa"></div>
+            <div class="gema-zafiro">💎</div>
+          </div>
+          <div class="cofre-cuerpo-cr">
+            <div class="franja-dorada-cuerpo"></div>
+            <div class="cerradura-cr">👑</div>
+          </div>
+        </div>
+
+        <p id="estado-bienvenida" class="texto-estado">
+          Toca el cofre para abrirlo
+        </p>
+
+        <div class="franja-cancha-decor">
+          ⚽ 🏆 ✨ NUESTRO ANIVERSARIO • SIEMPRE EN EL MISMO EQUIPO ❤️
+        </div>
+
+        <div class="fila-botones centrada">
+          <button id="btn-abrir-cofre" class="btn btn-oro" type="button">
+            ✨ Abrir Cofre
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ZONA 2: CARTA DE ANIVERSARIO -->
+    <section id="zona-carta" class="zona">
+      <h1>💌 Carta de Aniversario</h1>
+      <p class="subtitulo">Para mi amor, mi renegón ❤️ — desde abril hasta hoy</p>
+
+      <article class="carta">
+        <div class="carta-top">
+          <span>❤️ Nuestro Aniversario</span>
+          <span id="fecha-carta"></span>
+        </div>
+        <div id="carta-cuerpo" class="carta-cuerpo"></div>
+      </article>
+
+      <div class="fila-botones centrada">
+        <button id="btn-escribir-carta" class="btn btn-oro" type="button">✍️ Escribir de nuevo</button>
+        <button id="btn-ver-completa" class="btn btn-oscuro" type="button">⚡ Mostrar completa</button>
+      </div>
+    </section>
+
+    <!-- ZONA 3: FOTOS Y DETALLES -->
+    <section id="zona-fotos" class="zona">
+      <h1>📸 Nuestras Fotos y Detalles</h1>
+      <p class="subtitulo">Toca cualquier imagen para verla en el centro, más grande y con su mensaje abajo</p>
+
+      <div id="visor-foto-central" class="visor-foto-central oculto">
+        <img id="img-central-activa" alt="Foto ampliada" />
+        <p id="mensaje-foto-central" class="mensaje-foto-abajo"></p>
+      </div>
+
+      <div id="galeria-fotos" class="galeria-grid"></div>
+    </section>
+
+    <!-- ZONA 4: JUEGO CLASH CON ELIXIR Y ROBOT -->
+    <section id="zona-clash" class="zona">
+      <h1>⚔️ Arena Clash: Tú vs Robot</h1>
+      <p class="subtitulo">Ambos generan elixir: despliega cartas y defiende tu torre mientras atacas la del robot</p>
+
+      <div class="clash-hud-grid">
+        <div class="hud-box">
+          <div class="hud">
+            <span>💧 Tu Elixir: <strong id="clash-elixir">10</strong>/10</span>
+            <span>🏰 Tu Torre: <strong id="clash-hp-aliada-txt">100</strong> HP</span>
+          </div>
+          <div class="barra-progreso">
+            <div id="clash-elixir-barra" class="barra-elixir"></div>
+          </div>
+        </div>
+
+        <div class="hud-box">
+          <div class="hud">
+            <span>🤖 Elixir Robot: <strong id="clash-elixir-bot">10</strong>/10</span>
+            <span>🤖 Torre Robot: <strong id="clash-hp-txt">100</strong> HP</span>
+          </div>
+          <div class="barra-progreso">
+            <div id="clash-elixir-bot-barra" class="barra-elixir barra-elixir-bot"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="arena" class="arena">
+        <div class="rio-clash"><span>RÍO</span></div>
+
+        <div id="torre-aliada" class="torre torre-aliada">
+          <div class="icono-torre">🛡️</div>
+          <div class="hp-torre-bg">
+            <div id="clash-hp-aliada-barra" class="hp-torre-fill hp-torre-aliada"></div>
+          </div>
+        </div>
+
+        <div id="torre-rival" class="torre torre-rival">
+          <div class="icono-torre">🏰</div>
+          <div class="hp-torre-bg">
+            <div id="clash-hp-barra" class="hp-torre-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <p id="estado-bot-clash" class="estado-bot-msg">🤖 Robot listo en la arena</p>
+
+      <div class="selector-unidades">
+        <button class="unidad-opcion activa-unidad" data-nombre="Duende Veloz" data-costo="3" data-sprite="⚡" data-vel="1.35" data-hp="60" data-dano="28" type="button">
+          ⚡ Duende (3💧 • 60❤️)
+        </button>
+        <button class="unidad-opcion" data-nombre="Caballero" data-costo="4" data-sprite="🛡️" data-vel="1.0" data-hp="110" data-dano="36" type="button">
+          🛡️ Caballero (4💧 • 110❤️)
+        </button>
+        <button class="unidad-opcion" data-nombre="Dragón" data-costo="6" data-sprite="🐉" data-vel="1.15" data-hp="150" data-dano="55" type="button">
+          🐉 Dragón (6💧 • 150❤️)
+        </button>
+      </div>
+
+      <div class="fila-botones centrada">
+        <button id="btn-lanzar-unidad" class="btn btn-oro" type="button">🚀 Desplegar Carta</button>
+        <button id="btn-reiniciar-clash" class="btn btn-oscuro" type="button">↺ Nueva Batalla</button>
+      </div>
+
+      <div id="resultado-clash" class="resultado-clash-box oculto">
+        <h3 id="titulo-resultado-clash"></h3>
+        <p id="mensaje-resultado-clash" style="margin-top: 8px; line-height: 1.55;"></p>
+      </div>
+    </section>
+
+    <!-- ZONA 5: JUEGO DE FÚTBOL CON VALIDACIÓN REAL DE ARCO Y PORTERO -->
+    <section id="zona-futbol" class="zona">
+      <h1>⚽ Tiro al Arco de Aniversario</h1>
+      <p class="subtitulo">Toca dentro del arco evitando al portero para anotar</p>
+
+      <div id="cancha" class="cancha" title="Toca donde quieras patear">
+        <div id="balon" class="balon">⚽</div>
+        <div id="arco" class="arco">
+          <div id="arquero" class="arquero">🧤</div>
+        </div>
+      </div>
+
+      <div id="pantalla-resultado-gol" class="pantalla-resultado-gol oculto">
+        <div id="titulo-gol-estado" class="titulo-gol-estado"></div>
+        <p id="detalle-gol-estado" style="line-height: 1.55; margin-bottom: 14px;"></p>
+        <button id="btn-repetir-gol" class="btn btn-oro" type="button">↺ Intentar de nuevo</button>
+      </div>
+    </section>
+
+    <!-- ZONA 6: MENSAJES BONITOS EN CADA TOQUE -->
+    <section id="zona-mensajes" class="zona">
+      <h1>💗 Mensajes Bonitos Para Ti</h1>
+      <p class="subtitulo">Toca para descubrir un mensaje nuevo en cada toque</p>
+
+      <div id="caja-mensaje-toque" class="caja-mensaje-toque" role="button" tabindex="0" aria-label="Mostrar siguiente mensaje bonito">
+        <div id="contador-toques" class="contador-toques">Toque #1</div>
+        <p id="texto-mensaje-bonito" class="texto-mensaje-bonito"></p>
+      </div>
+
+      <div class="fila-botones centrada">
+        <button id="btn-siguiente-mensaje" class="btn btn-oro" type="button">✨ Siguiente mensaje</button>
+      </div>
+    </section>
+
+    <!-- ZONA 7: MÚSICA EN CUADROS VINCULADA A fotosalbum/*.jpg -->
+    <section id="zona-musica" class="zona">
+      <h1>🎧 Cuadros de Música</h1>
+      <p class="subtitulo">Al entrar aquí se pausa la música de fondo. Toca reproducir en un cuadro para ampliarlo y ver su portada y mensaje de aniversario</p>
+
+      <div id="grid-cuadros-musica" class="grid-cuadros-musica"></div>
+    </section>
+  </main>
+
+  <script>
+    const RUTA_MUSICA_DEFECTO = "musica.mp3";
+
+    const FOTOS_ANIVERSARIO = [
+      {
+        src: "fotos/foto1.jpeg",
+        mensaje: "Desde que abrimos este capítulo juntos, cada día contigo se volvió más especial. ❤️"
+      },
+      {
+        src: "fotos/foto2.jpeg",
+        mensaje: "Siempre en el mismo equipo, incluso cuando renegamos por una partida. ❤️"
+      },
+      {
+        src: "fotos/foto3.jpeg",
+        mensaje: "Me encanta reírme contigo, molestarte y guardar cada detalle de lo que vivimos. ✨"
+      },
+      {
+        src: "fotos/foto4.jpeg",
+        mensaje: "Cada momento compartido es un recuerdo que atesoro con todo mi cariño. 💗"
+      },
+      {
+        src: "fotos/foto5.jpeg",
+        mensaje: "Feliz aniversario, mi nubcito hermoso. Sigamos sumando historias bonitas. ☁️👑"
+      },
+      {
+        src: "fotos/foto6.jpeg",
+        mensaje: "Contigo quiero seguir jugando, conociéndote y queriéndote cada día más. ❤️"
+      }
+    ];
+
+    const CUADROS_MUSICA = [
+      {
+        id: "cancion-1",
+        titulo: "Música 1",
+        src: "musica.mp3",
+        foto: "fotosalbum/fotoalbum.jpg",
+        mensaje: "Esta canción representa lo bonito de nuestro aniversario: haber coincidido y construido un cariño que sigue creciendo con el tiempo. ❤️"
+      },
+      {
+        id: "cancion-2",
+        titulo: "Música 2",
+        src: "musica2.mp3",
+        foto: "fotosalbum/fotoalbum2.jpg",
+        mensaje: "Un ritmo que nos recuerda que nuestra relación se disfruta en cada risa, cada broma y cada momento compartido juntos. ✨"
+      },
+      {
+        id: "cancion-3",
+        titulo: "Música 3",
+        src: "musica3.mp3",
+        foto: "fotosalbum/fotoalbum3.jpg",
+        mensaje: "Para celebrar lo que hemos formado: tener paciencia, acompañarnos y seguir eligiéndonos en nuestro aniversario. 💗"
+      },
+      {
+        id: "cancion-4",
+        titulo: "Música 4",
+        src: "musica4.mp3",
+        foto: "fotosalbum/fotoalbum4.jpg",
+        mensaje: "Un cierre bonito para seguir sumando aniversarios, cuidando lo nuestro y queriéndonos cada día un poquito más. 👑❤️"
+      }
+    ];
+
+    const MENSAJES_BONITOS = [
+      "Eres mi lugar favorito incluso cuando estás renegando por una partida. ❤️",
+      "Gracias por cada risa, cada broma y cada momento compartido desde abril. ✨",
+      "Aunque perdamos partidas, yo siempre voy a querer estar en tu equipo, mi nubcito. ☁️",
+      "Me encanta molestarte y ver cómo terminas sonriendo aunque digas que no. 😊",
+      "Contigo hasta los días simples se sienten especiales y llenos de cariño. 💗",
+      "Eres mi persona favorita para jugar, conversar y construir recuerdos. 👑"
+    ];
+
+    const TEXTO_CARTA = `Para mi amor, mi renegón ❤️
+
+Amorrr, jajaja, no sé ni por dónde empezar. Primero que nada, quiero decirte que te amo muchísimo y que me pone muy feliz tenerte en mi vida.
+
+Quién diría que desde abril, cuando nos conocimos, íbamos a llegar hasta aquí. No sé si fue suerte, casualidad o qué, pero me alegra mucho haberte conocido. Aunque debo admitir que me tocó un novio bastante renegón Jsisjsis. A veces no sé si estoy hablando contigo o con alguien que acaba de perder una partida de Free (ya retírate del juego, siempre te termino ganando). 😭
+
+Me gusta compartir tiempo contigo, jugar, molestarte, hacerte bromas y hasta esas pequeñas tonterías que solamente nosotros entendemos. Aunque a veces no nos pongamos de acuerdo, aunque discutamos por cualquier cosita o tengamos nuestros momentos de renegones, quiero que sepas que eso no cambia lo mucho que te quiero.
+
+No te voy a decir que siempre seremos perfectos porque sabemos que no es así, pero sí quiero que sigamos aprendiendo a llevarnos bonito, a tenernos paciencia y a demostrar cuánto nos amamos.
+
+Quiero seguir conociéndote, seguir riéndome contigo, jugar muchas partidas más (aunque a veces, SOLO AVECES perdemos por que me distraes Jajsjsjsk) y tener muchísimos recuerdos juntos.
+
+Te amo, mi niño. Y espero que nunca dudes de eso. Eres mi persona favorita para molestar, mi renegón favorito y mi nubcito hermoso.
+
+Y recuerda que, aunque perdamos todas las partidas, yo siempre voy a querer estar en tu equipo. ❤️
+
+Con mucho amor, tu niña. 💗`;
+
+    // ==================== NAVEGACIÓN NO LINEAL + PAUSA AUTOMÁTICA EN MÚSICA ====================
+    const menuPrincipal = document.getElementById("menu-principal");
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const zonas = document.querySelectorAll(".zona");
+    const cartaCuerpo = document.getElementById("carta-cuerpo");
+    const fechaCarta = document.getElementById("fecha-carta");
+    let intervaloCarta = null;
+
+    function mostrarZona(nombreZona) {
+      menuPrincipal.classList.remove("oculto");
+      tabBtns.forEach((b) => b.classList.toggle("activa", b.dataset.zona === nombreZona));
+      zonas.forEach((z) => z.classList.toggle("activa", z.id === `zona-${nombreZona}`));
+
+      if (nombreZona === "carta") {
+        escribirCarta();
+      }
+
+      if (nombreZona === "musica") {
+        pausarMusicaFondo();
+      } else {
+        detenerAudioCuadro();
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => mostrarZona(btn.dataset.zona));
+    });
+
+    // ==================== 1. COFRE -> ABRE Y VA DIRECTO A LA CARTA ====================
+    const cofreCr = document.getElementById("cofre-clash");
+    const btnAbrirCofre = document.getElementById("btn-abrir-cofre");
+    const estadoBienvenida = document.getElementById("estado-bienvenida");
+
+    let abriendoCofre = false;
+
+    function iniciarMusicaDesdeCofre() {
+      const zonaMusicaActiva = document.getElementById("zona-musica").classList.contains("activa");
+      if (zonaMusicaActiva) return;
+      if (!audioFondo.getAttribute("src") && !sinMusicaDefecto) {
+        audioFondo.src = RUTA_MUSICA_DEFECTO;
+      }
+      if (!audioFondo.getAttribute("src")) return;
+      audioFondo.play().catch(() => {});
+    }
+
+    function abrirCofreBienvenida() {
+      iniciarMusicaDesdeCofre();
+
+      if (abriendoCofre) return;
+
+      if (cofreCr.classList.contains("abierto")) {
+        mostrarZona("carta");
+        return;
+      }
+
+      abriendoCofre = true;
+      cofreCr.classList.add("sacudiendo");
+      estadoBienvenida.textContent = "✨ Abriendo Cofre Real de Aniversario...";
+
+      setTimeout(() => {
+        cofreCr.classList.remove("sacudiendo");
+        cofreCr.classList.add("abierto");
+        abriendoCofre = false;
+        lanzarConfeti(110);
+        mostrarZona("carta");
+      }, 520);
+    }
+
+    cofreCr.addEventListener("click", abrirCofreBienvenida);
+    btnAbrirCofre.addEventListener("click", abrirCofreBienvenida);
+    cofreCr.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        abrirCofreBienvenida();
+      }
+    });
+
+    // ==================== 2. CARTA ====================
+    fechaCarta.textContent = new Date().toLocaleDateString("es-ES", {
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+
+    function escribirCarta() {
+      clearInterval(intervaloCarta);
+      cartaCuerpo.textContent = "";
+      let i = 0;
+      intervaloCarta = setInterval(() => {
+        cartaCuerpo.textContent += TEXTO_CARTA.charAt(i);
+        i++;
+        if (i >= TEXTO_CARTA.length) clearInterval(intervaloCarta);
+      }, 15);
+    }
+
+    // ==================== 3. FOTOS Y DETALLES ====================
+    const galeriaFotosEl = document.getElementById("galeria-fotos");
+    const visorFotoCentral = document.getElementById("visor-foto-central");
+    const imgCentralActiva = document.getElementById("img-central-activa");
+    const mensajeFotoCentral = document.getElementById("mensaje-foto-central");
+    const lluviaLayer = document.getElementById("lluvia-imagenes-layer");
+    let intervaloLluvia = null;
+    let timeoutLluvia = null;
+
+    function enfocarFotoEnCentro(item) {
+      visorFotoCentral.classList.remove("oculto");
+      imgCentralActiva.src = item.src;
+      imgCentralActiva.alt = "Foto ampliada";
+      mensajeFotoCentral.textContent = item.mensaje;
+      visorFotoCentral.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    FOTOS_ANIVERSARIO.forEach((item) => {
+      const card = document.createElement("div");
+      card.className = "tarjeta-foto-item";
+
+      const img = document.createElement("img");
+      img.src = item.src;
+      img.alt = "Recuerdo de aniversario";
+
+      card.appendChild(img);
+      card.addEventListener("click", () => enfocarFotoEnCentro(item));
+      galeriaFotosEl.appendChild(card);
+    });
+
+    function crearGotaImagen() {
+      const foto = FOTOS_ANIVERSARIO[Math.floor(Math.random() * FOTOS_ANIVERSARIO.length)];
+      const img = document.createElement("img");
+      img.src = foto.src;
+      img.alt = "Recuerdo cayendo";
+      img.className = "gota-imagen";
+
+      const duracion = 2.4 + Math.random() * 1.8;
+      const rotInicio = `${Math.floor(-18 + Math.random() * 36)}deg`;
+      const rotFin = `${Math.floor(-25 + Math.random() * 50)}deg`;
+
+      img.style.left = `${Math.floor(Math.random() * 86)}%`;
+      img.style.animationDuration = `${duracion}s`;
+      img.style.setProperty("--rot-inicio", rotInicio);
+      img.style.setProperty("--rot-fin", rotFin);
+
+      lluviaLayer.appendChild(img);
+
+      setTimeout(() => {
+        img.remove();
+      }, duracion * 1000 + 200);
+    }
+
+    function activarLluviaImagenes(duracionMs = 4500) {
+      clearInterval(intervaloLluvia);
+      clearTimeout(timeoutLluvia);
+
+      for (let i = 0; i < 7; i++) {
+        setTimeout(crearGotaImagen, i * 130);
+      }
+
+      intervaloLluvia = setInterval(crearGotaImagen, 280);
+
+      timeoutLluvia = setTimeout(() => {
+        clearInterval(intervaloLluvia);
+        intervaloLluvia = null;
+      }, duracionMs);
+    }
+
+    document.getElementById("btn-escribir-carta").addEventListener("click", () => {
+      activarLluviaImagenes(3500);
+      escribirCarta();
+    });
+
+    document.getElementById("btn-ver-completa").addEventListener("click", () => {
+      activarLluviaImagenes(4000);
+      clearInterval(intervaloCarta);
+      cartaCuerpo.textContent = TEXTO_CARTA;
+    });
+
+    // ==================== 4. JUEGO CLASH CON VIDA, ELIXIR Y ROBOT ====================
+    const arenaEl = document.getElementById("arena");
+    const torreAliadaEl = document.getElementById("torre-aliada");
+    const torreRivalEl = document.getElementById("torre-rival");
+    const elixirTxt = document.getElementById("clash-elixir");
+    const elixirBarra = document.getElementById("clash-elixir-barra");
+    const elixirBotTxt = document.getElementById("clash-elixir-bot");
+    const elixirBotBarra = document.getElementById("clash-elixir-bot-barra");
+    const hpAliadaTxt = document.getElementById("clash-hp-aliada-txt");
+    const hpAliadaBarra = document.getElementById("clash-hp-aliada-barra");
+    const hpBotTxt = document.getElementById("clash-hp-txt");
+    const hpBotBarra = document.getElementById("clash-hp-barra");
+    const estadoBotClash = document.getElementById("estado-bot-clash");
+    const btnLanzarUnidad = document.getElementById("btn-lanzar-unidad");
+    const btnReiniciarClash = document.getElementById("btn-reiniciar-clash");
+    const resultadoClashBox = document.getElementById("resultado-clash");
+    const tituloResultadoClash = document.getElementById("titulo-resultado-clash");
+    const mensajeResultadoClash = document.getElementById("mensaje-resultado-clash");
+    const opcionesUnidad = document.querySelectorAll(".unidad-opcion");
+
+    const CARTAS_CLASH = [
+      { nombre: "Duende Veloz", costo: 3, sprite: "⚡", vel: 1.35, hp: 60, dano: 28 },
+      { nombre: "Caballero", costo: 4, sprite: "🛡️", vel: 1.0, hp: 110, dano: 36 },
+      { nombre: "Dragón", costo: 6, sprite: "🐉", vel: 1.15, hp: 150, dano: 55 }
+    ];
+
+    let elixirJugador = 10;
+    let elixirBot = 10;
+    let hpTorreJugador = 100;
+    let hpTorreBot = 100;
+    let partidaTerminadaClash = false;
+    let cartaSeleccionada = { ...CARTAS_CLASH[0] };
+    let tropasActivas = [];
+    let rafClash = null;
+
+    opcionesUnidad.forEach((op) => {
+      op.addEventListener("click", () => {
+        opcionesUnidad.forEach((x) => x.classList.remove("activa-unidad"));
+        op.classList.add("activa-unidad");
+        cartaSeleccionada = {
+          nombre: op.dataset.nombre,
+          costo: Number(op.dataset.costo),
+          sprite: op.dataset.sprite,
+          vel: Number(op.dataset.vel),
+          hp: Number(op.dataset.hp),
+          dano: Number(op.dataset.dano)
+        };
+        refrescarHudClash();
+      });
+    });
+
+    function refrescarHudClash() {
+      elixirTxt.textContent = Math.floor(elixirJugador);
+      elixirBarra.style.width = `${(elixirJugador / 10) * 100}%`;
+
+      elixirBotTxt.textContent = Math.floor(elixirBot);
+      elixirBotBarra.style.width = `${(elixirBot / 10) * 100}%`;
+
+      hpAliadaTxt.textContent = Math.max(0, Math.ceil(hpTorreJugador));
+      hpAliadaBarra.style.width = `${Math.max(0, (hpTorreJugador / 100) * 100)}%`;
+
+      hpBotTxt.textContent = Math.max(0, Math.ceil(hpTorreBot));
+      hpBotBarra.style.width = `${Math.max(0, (hpTorreBot / 100) * 100)}%`;
+
+      btnLanzarUnidad.disabled = partidaTerminadaClash || elixirJugador < cartaSeleccionada.costo;
+    }
+
+    function crearTropa(bando, carta) {
+      const anchoArena = arenaEl.clientWidth || 320;
+      const margenTorre = Math.min(82, Math.max(58, anchoArena * 0.18));
+      const xInicial = bando === "jugador" ? margenTorre : anchoArena - margenTorre - 36;
+      const offsetY = Math.floor(-24 + Math.random() * 48);
+
+      const el = document.createElement("div");
+      el.className = "tropa-en-campo";
+      el.style.left = `${xInicial}px`;
+      el.style.marginTop = `${offsetY}px`;
+
+      const spriteEl = document.createElement("div");
+      spriteEl.className = "tropa-sprite";
+      spriteEl.textContent = carta.sprite;
+
+      const hpBg = document.createElement("div");
+      hpBg.className = "tropa-hp-mini";
+
+      const hpFill = document.createElement("div");
+      hpFill.className = `tropa-hp-barra ${bando === "bot" ? "bot" : ""}`;
+
+      hpBg.appendChild(hpFill);
+      el.appendChild(spriteEl);
+      el.appendChild(hpBg);
+      arenaEl.appendChild(el);
+
+      const escalaVel = anchoArena < 440 ? 0.78 : 1;
+
+      tropasActivas.push({
+        bando,
+        x: xInicial,
+        hp: carta.hp,
+        maxHp: carta.hp,
+        dano: carta.dano,
+        vel: (bando === "jugador" ? 1 : -1) * carta.vel * 1.15 * escalaVel,
+        cooldownGolpe: 0,
+        el,
+        hpFill
+      });
+    }
+
+    function finalizarClash(ganoJugador) {
+      if (partidaTerminadaClash) return;
+      partidaTerminadaClash = true;
+      refrescarHudClash();
+      resultadoClashBox.classList.remove("oculto");
+
+      if (ganoJugador) {
+        torreRivalEl.style.opacity = "0.35";
+        tituloResultadoClash.textContent = "👑 ¡Victoria en la Arena!";
+        mensajeResultadoClash.textContent =
+          "Derribaste la torre del robot administrando bien tu elixir y protegiendo la tuya. ¡Tremenda partida!";
+        lanzarConfeti(130);
+      } else {
+        torreAliadaEl.style.opacity = "0.35";
+        tituloResultadoClash.textContent = "💪 ¡Derrota! Pero no te rindas";
+        mensajeResultadoClash.textContent =
+          "El robot tumbó tu torre esta vez, pero así se aprende cada ronda. Guarda elixir, combina cartas y ¡vuélvelo a intentar!";
+      }
+    }
+
+    function pasoSimulacionClash() {
+      if (partidaTerminadaClash) return;
+
+      const anchoArena = arenaEl.clientWidth || 320;
+      const margenTorre = Math.min(82, Math.max(58, anchoArena * 0.18));
+      const xTorreBot = anchoArena - margenTorre;
+      const xTorreJugador = margenTorre;
+
+      tropasActivas.forEach((tropa) => {
+        if (tropa.hp <= 0) return;
+
+        if (tropa.cooldownGolpe > 0) {
+          tropa.cooldownGolpe -= 1;
+        }
+
+        const enemiga = tropasActivas.find(
+          (otra) =>
+            otra.bando !== tropa.bando &&
+            otra.hp > 0 &&
+            Math.abs(otra.x - tropa.x) < 34
+        );
+
+        if (enemiga) {
+          if (tropa.cooldownGolpe <= 0) {
+            enemiga.hp -= tropa.dano * 0.25;
+            enemiga.hpFill.style.width = `${Math.max(0, (enemiga.hp / enemiga.maxHp) * 100)}%`;
+            tropa.cooldownGolpe = 26;
+          }
+          return;
+        }
+
+        if (tropa.bando === "jugador" && tropa.x >= xTorreBot) {
+          if (tropa.cooldownGolpe <= 0) {
+            hpTorreBot = Math.max(0, hpTorreBot - tropa.dano * 0.35);
+            tropa.cooldownGolpe = 28;
+            refrescarHudClash();
+          }
+          return;
+        }
+
+        if (tropa.bando === "bot" && tropa.x <= xTorreJugador) {
+          if (tropa.cooldownGolpe <= 0) {
+            hpTorreJugador = Math.max(0, hpTorreJugador - tropa.dano * 0.35);
+            tropa.cooldownGolpe = 28;
+            refrescarHudClash();
+          }
+          return;
+        }
+
+        tropa.x += tropa.vel;
+        tropa.el.style.left = `${tropa.x}px`;
+      });
+
+      tropasActivas = tropasActivas.filter((t) => {
+        if (t.hp <= 0) {
+          t.el.remove();
+          return false;
+        }
+        return true;
+      });
+
+      if (hpTorreBot <= 0) {
+        finalizarClash(true);
+        return;
+      }
+      if (hpTorreJugador <= 0) {
+        finalizarClash(false);
+        return;
+      }
+
+      rafClash = requestAnimationFrame(pasoSimulacionClash);
+    }
+
+    setInterval(() => {
+      if (partidaTerminadaClash) return;
+
+      if (elixirJugador < 10) {
+        elixirJugador = Math.min(10, elixirJugador + 0.5);
+      }
+      if (elixirBot < 10) {
+        elixirBot = Math.min(10, elixirBot + 0.5);
+      }
+
+      const cartasPosiblesBot = CARTAS_CLASH.filter((c) => c.costo <= elixirBot);
+      if (cartasPosiblesBot.length > 0 && elixirBot >= 4 && Math.random() < 0.45) {
+        const elegida = cartasPosiblesBot[Math.floor(Math.random() * cartasPosiblesBot.length)];
+        elixirBot -= elegida.costo;
+        crearTropa("bot", elegida);
+        estadoBotClash.textContent = `🤖 Robot desplegó ${elegida.sprite} ${elegida.nombre} (${elegida.costo}💧)`;
+      }
+
+      refrescarHudClash();
+    }, 550);
+
+    btnLanzarUnidad.addEventListener("click", () => {
+      if (partidaTerminadaClash || elixirJugador < cartaSeleccionada.costo) return;
+      elixirJugador -= cartaSeleccionada.costo;
+      crearTropa("jugador", { ...cartaSeleccionada });
+      refrescarHudClash();
+    });
+
+    function reiniciarClash() {
+      cancelAnimationFrame(rafClash);
+      tropasActivas.forEach((t) => t.el.remove());
+      tropasActivas = [];
+      elixirJugador = 10;
+      elixirBot = 10;
+      hpTorreJugador = 100;
+      hpTorreBot = 100;
+      partidaTerminadaClash = false;
+      torreAliadaEl.style.opacity = "1";
+      torreRivalEl.style.opacity = "1";
+      resultadoClashBox.classList.add("oculto");
+      estadoBotClash.textContent = "🤖 Robot listo en la arena";
+      refrescarHudClash();
+      rafClash = requestAnimationFrame(pasoSimulacionClash);
+    }
+
+    btnReiniciarClash.addEventListener("click", reiniciarClash);
+    refrescarHudClash();
+    rafClash = requestAnimationFrame(pasoSimulacionClash);
+
+    // ==================== 5. FÚTBOL: GANAR CON LLUVIA DE IMÁGENES / PERDER Y REINTENTAR ====================
+    const canchaEl = document.getElementById("cancha");
+    const balonEl = document.getElementById("balon");
+    const arcoEl = document.getElementById("arco");
+    const arqueroEl = document.getElementById("arquero");
+    const pantallaResultadoGol = document.getElementById("pantalla-resultado-gol");
+    const tituloGolEstado = document.getElementById("titulo-gol-estado");
+    const detalleGolEstado = document.getElementById("detalle-gol-estado");
+    const btnRepetirGol = document.getElementById("btn-repetir-gol");
+
+    let pateando = false;
+
+    function resetearBalonCancha() {
+      pateando = false;
+      balonEl.style.left = "16px";
+      balonEl.style.top = "50%";
+      balonEl.style.transform = "translateY(-50%) rotate(0deg)";
+      arqueroEl.style.top = "50%";
+      arqueroEl.style.transform = "translateY(-50%)";
+      pantallaResultadoGol.classList.add("oculto");
+      pantallaResultadoGol.classList.remove("pantalla-gol-ganado", "pantalla-gol-perdido");
+    }
+
+    canchaEl.addEventListener("click", (e) => {
+      if (pateando) return;
+      pateando = true;
+      pantallaResultadoGol.classList.add("oculto");
+      pantallaResultadoGol.classList.remove("pantalla-gol-ganado", "pantalla-gol-perdido");
+
+      const rectCancha = canchaEl.getBoundingClientRect();
+      const rectArco = arcoEl.getBoundingClientRect();
+
+      const clickX = Math.max(28, Math.min(rectCancha.width - 14, e.clientX - rectCancha.left));
+      const clickY = Math.max(18, Math.min(rectCancha.height - 18, e.clientY - rectCancha.top));
+
+      const mira = document.createElement("div");
+      mira.className = "mira-tiro";
+      mira.style.left = `${clickX}px`;
+      mira.style.top = `${clickY}px`;
+      canchaEl.appendChild(mira);
+      setTimeout(() => mira.remove(), 650);
+
+      const altoArco = rectArco.height || 140;
+      const altoArquero = arqueroEl.offsetHeight || 34;
+      const topRelativoArco = clickY - rectArco.top;
+      const maxTopArquero = Math.max(6, altoArco - altoArquero - 6);
+      const topArquero = Math.max(6, Math.min(maxTopArquero, topRelativoArco - altoArquero / 2));
+
+      arqueroEl.style.transform = "none";
+      arqueroEl.style.top = `${topArquero}px`;
+
+      const tamBalon = balonEl.offsetWidth || 34;
+      const inicioX = 16;
+      const inicioY = rectCancha.height / 2 - tamBalon / 2;
+      const finX = clickX - tamBalon / 2;
+      const finY = clickY - tamBalon / 2;
+
+      const clickAbsX = rectCancha.left + clickX;
+      const clickAbsY = rectCancha.top + clickY;
+
+      const dentroDelArco =
+        clickAbsX >= rectArco.left - 8 &&
+        clickAbsX <= rectArco.right &&
+        clickAbsY >= rectArco.top + 4 &&
+        clickAbsY <= rectArco.bottom - 4;
+
+      const rectArquero = arqueroEl.getBoundingClientRect();
+      const atajadoPorPortero =
+        dentroDelArco &&
+        clickAbsY >= rectArquero.top - 10 &&
+        clickAbsY <= rectArquero.bottom + 10;
+
+      const esGolReal = dentroDelArco && !atajadoPorPortero;
+
+      let progreso = 0;
+
+      function animarBalon() {
+        progreso += 0.045;
+        const t = Math.min(progreso, 1);
+        const curX = inicioX + (finX - inicioX) * t;
+        const curY = inicioY + (finY - inicioY) * t - Math.sin(t * Math.PI) * 24;
+
+        balonEl.style.left = `${curX}px`;
+        balonEl.style.top = `${curY}px`;
+        balonEl.style.transform = `rotate(${t * 540}deg)`;
+
+        if (t < 1) {
+          requestAnimationFrame(animarBalon);
+        } else {
+          pantallaResultadoGol.classList.remove("oculto");
+
+          if (esGolReal) {
+            pantallaResultadoGol.classList.add("pantalla-gol-ganado");
+            tituloGolEstado.textContent = "🎉 ¡Ganaste, mi amor! ¡Qué golazo! 🎉";
+            detalleGolEstado.textContent =
+              "El balón entró dentro del arco y superaste al portero. ¡Feliz aniversario, mi amor!";
+            activarLluviaImagenes(5000);
+            lanzarConfeti(150);
+          } else {
+            pantallaResultadoGol.classList.add("pantalla-gol-perdido");
+            tituloGolEstado.textContent = "Perdiste, inténtalo otra vez, mi amor";
+            detalleGolEstado.textContent = atajadoPorPortero
+              ? "El portero alcanzó a atajar el tiro. Apunta a otro rincón del arco e inténtalo otra vez, mi amor."
+              : "El tiro salió fuera del marco del arco. Apunta bien adentro del arco e inténtalo otra vez, mi amor.";
+          }
+        }
+      }
+
+      requestAnimationFrame(animarBalon);
+    });
+
+    btnRepetirGol.addEventListener("click", resetearBalonCancha);
+
+    // ==================== 6. MENSAJES BONITOS EN CADA TOQUE ====================
+    const cajaMensajeToque = document.getElementById("caja-mensaje-toque");
+    const contadorToques = document.getElementById("contador-toques");
+    const textoMensajeBonito = document.getElementById("texto-mensaje-bonito");
+    const btnSiguienteMensaje = document.getElementById("btn-siguiente-mensaje");
+
+    let indiceMensaje = 0;
+    let totalToques = 0;
+
+    function mostrarSiguienteMensajeBonito() {
+      totalToques += 1;
+      const msg = MENSAJES_BONITOS[indiceMensaje % MENSAJES_BONITOS.length];
+      contadorToques.textContent = `Toque #${totalToques}`;
+      textoMensajeBonito.textContent = msg;
+      indiceMensaje += 1;
+    }
+
+    mostrarSiguienteMensajeBonito();
+
+    cajaMensajeToque.addEventListener("click", mostrarSiguienteMensajeBonito);
+    cajaMensajeToque.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        mostrarSiguienteMensajeBonito();
+      }
+    });
+    btnSiguienteMensaje.addEventListener("click", mostrarSiguienteMensajeBonito);
+
+    // ==================== 7. MÚSICA DE FONDO + CUADROS CON FOTO Y MENSAJE ====================
+    const audioFondo = document.getElementById("audio-fondo");
+    const audioCuadro = document.getElementById("audio-cuadro");
+    const gridCuadrosMusica = document.getElementById("grid-cuadros-musica");
+
+    let sinMusicaDefecto = false;
+    let cuadroActivoId = null;
+
+    audioFondo.addEventListener("error", () => {
+      if (!sinMusicaDefecto && audioFondo.getAttribute("src") === RUTA_MUSICA_DEFECTO) {
+        sinMusicaDefecto = true;
+        audioFondo.removeAttribute("src");
+      }
+    });
+
+    function pausarMusicaFondo() {
+      if (!audioFondo.paused) {
+        audioFondo.pause();
+      }
+    }
+
+    function detenerAudioCuadro() {
+      audioCuadro.pause();
+      audioCuadro.removeAttribute("src");
+      cuadroActivoId = null;
+      renderizarCuadrosMusica();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      renderizarCuadrosMusica();
+    });
+
+    function alternarCuadroMusica(item) {
+      pausarMusicaFondo();
+
+      if (cuadroActivoId === item.id && !audioCuadro.paused) {
+        audioCuadro.pause();
+        cuadroActivoId = null;
+        renderizarCuadrosMusica();
+        return;
+      }
+
+      cuadroActivoId = item.id;
+      audioCuadro.src = item.src;
+      audioCuadro.currentTime = 0;
+      audioCuadro.play().catch(() => {});
+      renderizarCuadrosMusica();
+    }
+
+    function renderizarCuadrosMusica() {
+      gridCuadrosMusica.innerHTML = "";
+
+      CUADROS_MUSICA.forEach((item) => {
+        const esActivo = cuadroActivoId === item.id;
+        const card = document.createElement("div");
+        card.className = `cuadro-musica ${esActivo ? "activo-expandido" : ""}`;
+
+        const img = document.createElement("img");
+        img.src = item.foto;
+        img.alt = item.titulo;
+        img.className = "cuadro-musica-foto";
+
+        const titulo = document.createElement("div");
+        titulo.className = "cuadro-musica-titulo";
+        titulo.textContent = item.titulo;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `btn btn-mini ${esActivo ? "btn-azul" : "btn-oro"}`;
+        btn.textContent = esActivo && !audioCuadro.paused ? "⏸ Pausar" : "▶ Reproducir";
+        btn.addEventListener("click", () => alternarCuadroMusica(item));
+
+        card.appendChild(img);
+        card.appendChild(titulo);
+        card.appendChild(btn);
+
+        if (esActivo) {
+          const msgBox = document.createElement("div");
+          msgBox.className = "cuadro-musica-mensaje";
+          msgBox.textContent = item.mensaje;
+          card.appendChild(msgBox);
+        }
+
+        gridCuadrosMusica.appendChild(card);
+      });
+    }
+
+    // ==================== CONFETI ====================
+    const canvasConfeti = document.getElementById("confeti-canvas");
+    const ctxConfeti = canvasConfeti.getContext("2d");
+    let confetiParticulas = [];
+    let rafConfeti = null;
+
+    function ajustarCanvas() {
+      canvasConfeti.width = window.innerWidth;
+      canvasConfeti.height = window.innerHeight;
+    }
+    window.addEventListener("resize", ajustarCanvas);
+    ajustCanvas();
+
+    function lanzarConfeti(cantidad = 100) {
+      const colores = ["#ffd54f", "#ff5252", "#40c4ff", "#69f0ae", "#e040fb", "#ffffff"];
+      for (let i = 0; i < cantidad; i++) {
+        confetiParticulas.push({
+          x: Math.random() * canvasConfeti.width,
+          y: -15 - Math.random() * 100,
+          w: 6 + Math.random() * 7,
+          h: 5 + Math.random() * 6,
+          color: colores[Math.floor(Math.random() * colores.length)],
+          vx: (Math.random() - 0.5) * 4.5,
+          vy: 2.5 + Math.random() * 4.2,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.22
+        });
+      }
+      if (!rafConfeti) loopConfeti();
+    }
+
+    function loopConfeti() {
+      ctxConfeti.clearRect(0, 0, canvasConfeti.width, canvasConfeti.height);
+      confetiParticulas.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vRot;
+        ctxConfeti.save();
+        ctxConfeti.translate(p.x, p.y);
+        ctxConfeti.rotate(p.rot);
+        ctxConfeti.fillStyle = p.color;
+        ctxConfeti.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctxConfeti.restore();
+      });
+      confetiParticulas = confetiParticulas.filter((p) => p.y < canvasConfeti.height + 25);
+      if (confetiParticulas.length > 0) {
+        rafConfeti = requestAnimationFrame(loopConfeti);
+      } else {
+        rafConfeti = null;
+      }
+    }
+  </script>
+</body>
+</html>
